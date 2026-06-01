@@ -1,0 +1,23 @@
+{
+  "name": "3-month breakout",
+  "symbols": [
+    "ASHOKLEY.NS",
+    "EXIDEIND.NS",
+    "CHAMBLFERT.NS",
+    "IDFCFIRSTB.NS",
+    "JIOFIN.NS",
+    "TCS.NS",
+    "WIPRO.NS",
+    "TATAPOWER.NS",
+    "KNRCON.NS",
+    "KRBL.NS"
+  ],
+  "initialCapital": 1000000,
+  "positionSize": { "mode": "equal" },
+  "enter": { "op": "breakout_above", "period": 60 },
+  "exit": { "op": "breakout_below", "period": 20 },
+  "stopLoss": 0.10,
+  "startDate": "2026-01-01",
+  "endDate": "2026-05-29",
+  "interval": "1d"
+}

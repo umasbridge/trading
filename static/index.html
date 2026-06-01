@@ -1,0 +1,314 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Backtester</title>
+<style>
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body { font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif; background: #0f1117; color: #e1e4e8; padding: 24px; }
+  h1 { font-size: 20px; font-weight: 600; margin-bottom: 20px; color: #fff; }
+
+  .layout { display: flex; gap: 24px; }
+  .panel { background: #161b22; border: 1px solid #30363d; border-radius: 8px; padding: 20px; }
+  .left { width: 340px; flex-shrink: 0; }
+  .right { flex: 1; min-width: 0; }
+
+  label { display: block; font-size: 12px; color: #8b949e; margin-bottom: 4px; margin-top: 14px; }
+  label:first-child { margin-top: 0; }
+  input, select, textarea { width: 100%; background: #0d1117; border: 1px solid #30363d; color: #e1e4e8; border-radius: 6px; padding: 8px 10px; font-size: 13px; font-family: inherit; }
+  textarea { font-family: 'SF Mono', 'Fira Code', monospace; font-size: 12px; resize: vertical; }
+  select { cursor: pointer; }
+  input:focus, select:focus, textarea:focus { outline: none; border-color: #58a6ff; }
+
+  .row { display: flex; gap: 10px; }
+  .row > div { flex: 1; }
+
+  .btn { display: inline-block; background: #238636; color: #fff; border: none; border-radius: 6px; padding: 10px 20px; font-size: 14px; font-weight: 600; cursor: pointer; margin-top: 18px; width: 100%; }
+  .btn:hover { background: #2ea043; }
+  .btn:disabled { background: #30363d; color: #8b949e; cursor: not-allowed; }
+
+  .filters { display: flex; gap: 8px; margin-bottom: 14px; }
+  .fbtn { background: #21262d; border: 1px solid #30363d; color: #8b949e; border-radius: 6px; padding: 5px 14px; font-size: 12px; cursor: pointer; }
+  .fbtn.active { background: #1f6feb; border-color: #1f6feb; color: #fff; }
+
+  .summary { display: grid; grid-template-columns: repeat(auto-fit, minmax(140px, 1fr)); gap: 10px; margin-bottom: 18px; }
+  .stat { background: #0d1117; border: 1px solid #30363d; border-radius: 6px; padding: 12px; }
+  .stat .val { font-size: 18px; font-weight: 700; color: #fff; }
+  .stat .lbl { font-size: 11px; color: #8b949e; margin-top: 2px; }
+
+  .pos { color: #3fb950; }
+  .neg { color: #f85149; }
+
+  table { width: 100%; border-collapse: collapse; font-size: 13px; }
+  th { text-align: left; padding: 8px 10px; border-bottom: 2px solid #30363d; color: #8b949e; font-weight: 600; font-size: 11px; text-transform: uppercase; position: sticky; top: 0; background: #161b22; }
+  td { padding: 7px 10px; border-bottom: 1px solid #21262d; }
+  tr:hover td { background: #1c2128; }
+  .table-wrap { max-height: 520px; overflow-y: auto; border: 1px solid #30363d; border-radius: 6px; }
+
+  .empty { text-align: center; padding: 40px; color: #484f58; }
+  .spinner { display: inline-block; width: 16px; height: 16px; border: 2px solid #30363d; border-top-color: #58a6ff; border-radius: 50%; animation: spin 0.6s linear infinite; margin-right: 8px; vertical-align: middle; }
+  @keyframes spin { to { transform: rotate(360deg); } }
+
+  .json-toggle { display: flex; align-items: center; gap: 8px; margin-top: 14px; font-size: 12px; color: #8b949e; cursor: pointer; }
+  .json-toggle input { width: auto; }
+</style>
+</head>
+<body>
+
+<h1>Backtest Lab</h1>
+
+<div class="layout">
+  <div class="panel left" id="config-panel">
+    <label>Strategy preset</label>
+    <select id="preset"></select>
+
+    <label>Symbols (comma-separated)</label>
+    <input id="symbols" placeholder="TCS.NS, WIPRO.NS, ...">
+
+    <div class="row">
+      <div><label>Capital (₹)</label><input id="capital" type="number" value="1000000"></div>
+      <div><label>Sizing</label>
+        <select id="sizing">
+          <option value="equal">Equal split</option>
+          <option value="all-in">All-in</option>
+          <option value="fixed">Fixed rupees</option>
+        </select>
+      </div>
+    </div>
+
+    <div id="fixed-row" style="display:none">
+      <label>Fixed amount (₹)</label>
+      <input id="fixed-amount" type="number" value="100000">
+    </div>
+
+    <div class="row">
+      <div><label>Stop loss (%)</label><input id="sl" type="number" step="0.1" placeholder="e.g. 10"></div>
+      <div><label>Take profit (%)</label><input id="tp" type="number" step="0.1" placeholder="e.g. 25"></div>
+    </div>
+
+    <div class="row">
+      <div><label>From</label><input id="start" type="date"></div>
+      <div><label>To</label><input id="end" type="date"></div>
+    </div>
+
+    <label>Interval</label>
+    <select id="interval">
+      <option value="1d">Daily</option>
+      <option value="1h">Hourly</option>
+      <option value="30m">30 min</option>
+      <option value="15m">15 min</option>
+      <option value="5m">5 min</option>
+    </select>
+
+    <label class="json-toggle"><input type="checkbox" id="json-toggle"> Edit JSON</label>
+    <div id="json-area" style="display:none; margin-top: 8px;">
+      <textarea id="json-editor" rows="14"></textarea>
+    </div>
+
+    <button class="btn" id="run-btn" onclick="runBacktest()">Run backtest</button>
+  </div>
+
+  <div class="panel right">
+    <div id="summary-area"></div>
+    <div id="filter-area" style="display:none">
+      <div class="filters">
+        <button class="fbtn active" onclick="setFilter('all', this)">All</button>
+        <button class="fbtn" onclick="setFilter('winners', this)">Winners</button>
+        <button class="fbtn" onclick="setFilter('losers', this)">Losers</button>
+      </div>
+    </div>
+    <div id="table-area"><div class="empty">Configure a strategy and hit Run.</div></div>
+  </div>
+</div>
+
+<script>
+let presets = {};
+let allTrades = [];
+let currentFilter = 'all';
+
+document.getElementById('sizing').addEventListener('change', e => {
+  document.getElementById('fixed-row').style.display = e.target.value === 'fixed' ? '' : 'none';
+});
+
+document.getElementById('json-toggle').addEventListener('change', e => {
+  document.getElementById('json-area').style.display = e.target.checked ? '' : 'none';
+  if (e.target.checked) syncJsonEditor();
+});
+
+document.getElementById('preset').addEventListener('change', e => {
+  const p = presets[e.target.value];
+  if (!p) return;
+  loadPreset(p);
+});
+
+function loadPreset(p) {
+  document.getElementById('symbols').value = (p.symbols || []).join(', ');
+  document.getElementById('capital').value = p.initialCapital || 1000000;
+  const mode = p.positionSize?.mode || 'equal';
+  document.getElementById('sizing').value = mode;
+  document.getElementById('fixed-row').style.display = mode === 'fixed' ? '' : 'none';
+  if (p.positionSize?.amount) document.getElementById('fixed-amount').value = p.positionSize.amount;
+  document.getElementById('sl').value = p.stopLoss ? (p.stopLoss * 100) : '';
+  document.getElementById('tp').value = p.takeProfit ? (p.takeProfit * 100) : '';
+  document.getElementById('start').value = p.startDate || '';
+  document.getElementById('end').value = p.endDate || '';
+  document.getElementById('interval').value = p.interval || '1d';
+  if (document.getElementById('json-toggle').checked) syncJsonEditor();
+}
+
+function buildConfigFromForm() {
+  const sel = document.getElementById('preset').value;
+  const p = presets[sel];
+  const sl = parseFloat(document.getElementById('sl').value);
+  const tp = parseFloat(document.getElementById('tp').value);
+  const sizing = document.getElementById('sizing').value;
+
+  const config = {
+    name: p?.name || sel,
+    symbols: document.getElementById('symbols').value.split(',').map(s => s.trim()).filter(Boolean),
+    initialCapital: parseInt(document.getElementById('capital').value) || 1000000,
+    positionSize: { mode: sizing },
+    enter: p?.enter || { op: 'always' },
+    exit: p?.exit || { op: 'never' },
+    startDate: document.getElementById('start').value,
+    endDate: document.getElementById('end').value,
+    interval: document.getElementById('interval').value,
+  };
+  if (sizing === 'fixed') config.positionSize.amount = parseInt(document.getElementById('fixed-amount').value) || 100000;
+  if (!isNaN(sl) && sl > 0) config.stopLoss = sl / 100;
+  if (!isNaN(tp) && tp > 0) config.takeProfit = tp / 100;
+  return config;
+}
+
+function buildConfig() {
+  if (document.getElementById('json-toggle').checked) {
+    try { return JSON.parse(document.getElementById('json-editor').value); }
+    catch(e) { alert('Invalid JSON: ' + e.message); return null; }
+  }
+  return buildConfigFromForm();
+}
+
+function syncJsonEditor() {
+  const c = buildConfigFromForm();
+  if (c) document.getElementById('json-editor').value = JSON.stringify(c, null, 2);
+}
+
+function formatHeld(entry, exit) {
+  const ms = new Date(exit) - new Date(entry);
+  const sec = Math.floor(ms / 1000);
+  const d = Math.floor(sec / 86400);
+  const h = Math.floor((sec % 86400) / 3600);
+  const m = Math.floor((sec % 3600) / 60);
+  if (d > 0) return h ? `${d}d ${h}h` : `${d}d`;
+  if (h > 0) return m ? `${h}h ${m}m` : `${h}h`;
+  return `${m}m`;
+}
+
+function formatDt(dt, interval) {
+  if (['1d','1wk','1mo'].includes(interval)) return dt.substring(0, 10);
+  return dt.substring(0, 16).replace('T', ' ');
+}
+
+function pnlClass(v) { return v >= 0 ? 'pos' : 'neg'; }
+function formatPnl(v) { return (v >= 0 ? '+' : '') + '₹' + v.toLocaleString('en-IN', {minimumFractionDigits:2, maximumFractionDigits:2}); }
+
+function renderSummary(s) {
+  const pct = s.returnPct >= 0 ? `+${s.returnPct}%` : `${s.returnPct}%`;
+  document.getElementById('summary-area').innerHTML = `
+    <div class="summary">
+      <div class="stat"><div class="val ${pnlClass(s.totalPnl)}">${formatPnl(s.totalPnl)}</div><div class="lbl">Total P&L (${pct})</div></div>
+      <div class="stat"><div class="val">₹${s.finalCapital.toLocaleString('en-IN')}</div><div class="lbl">Final capital</div></div>
+      <div class="stat"><div class="val">${s.totalTrades}</div><div class="lbl">Total trades</div></div>
+      <div class="stat"><div class="val">${s.winRate}%</div><div class="lbl">Win rate (${s.winners}W / ${s.losers}L)</div></div>
+      <div class="stat"><div class="val pos">${formatPnl(s.bestTrade)}</div><div class="lbl">Best trade</div></div>
+      <div class="stat"><div class="val neg">${formatPnl(s.worstTrade)}</div><div class="lbl">Worst trade</div></div>
+    </div>`;
+}
+
+function renderTable(trades, interval) {
+  if (!trades.length) {
+    document.getElementById('table-area').innerHTML = '<div class="empty">No trades match the filter.</div>';
+    return;
+  }
+  let html = '<div class="table-wrap"><table><thead><tr><th>Symbol</th><th>Entry</th><th>Exit</th><th>Held</th><th>P&L</th><th>Reason</th></tr></thead><tbody>';
+  for (const t of trades) {
+    const reason = t.reason === 'end of data' ? 'end of data' : '';
+    html += `<tr>
+      <td>${t.symbol}</td>
+      <td>${formatDt(t.entry, interval)}</td>
+      <td>${formatDt(t.exit, interval)}</td>
+      <td>${formatHeld(t.entry, t.exit)}</td>
+      <td class="${pnlClass(t.pnl)}">${formatPnl(t.pnl)}</td>
+      <td>${reason}</td>
+    </tr>`;
+  }
+  html += '</tbody></table></div>';
+  document.getElementById('table-area').innerHTML = html;
+}
+
+function setFilter(f, el) {
+  currentFilter = f;
+  document.querySelectorAll('.fbtn').forEach(b => b.classList.remove('active'));
+  el.classList.add('active');
+  const interval = document.getElementById('interval').value;
+  let filtered = allTrades;
+  if (f === 'winners') filtered = allTrades.filter(t => t.pnl > 0);
+  if (f === 'losers') filtered = allTrades.filter(t => t.pnl < 0);
+  renderTable(filtered, interval);
+}
+
+async function runBacktest() {
+  const config = buildConfig();
+  if (!config) return;
+  if (!config.symbols.length) { alert('Add at least one symbol.'); return; }
+  if (!config.startDate || !config.endDate) { alert('Set start and end dates.'); return; }
+
+  const btn = document.getElementById('run-btn');
+  btn.disabled = true;
+  btn.innerHTML = '<span class="spinner"></span>Running...';
+  document.getElementById('summary-area').innerHTML = '';
+  document.getElementById('filter-area').style.display = 'none';
+  document.getElementById('table-area').innerHTML = '<div class="empty"><span class="spinner"></span> Fetching data and running backtest...</div>';
+
+  try {
+    const res = await fetch('/api/backtest', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify(config),
+    });
+    const data = await res.json();
+    if (data.error) { alert('Error: ' + data.error); return; }
+
+    allTrades = data.trades;
+    renderSummary(data.summary);
+    document.getElementById('filter-area').style.display = '';
+    currentFilter = 'all';
+    document.querySelectorAll('.fbtn').forEach(b => b.classList.remove('active'));
+    document.querySelector('.fbtn').classList.add('active');
+    renderTable(allTrades, config.interval);
+  } catch (e) {
+    alert('Request failed: ' + e.message);
+    document.getElementById('table-area').innerHTML = '<div class="empty">Request failed.</div>';
+  } finally {
+    btn.disabled = false;
+    btn.textContent = 'Run backtest';
+  }
+}
+
+fetch('/api/presets').then(r => r.json()).then(data => {
+  presets = data;
+  const sel = document.getElementById('preset');
+  for (const [key, val] of Object.entries(data)) {
+    const opt = document.createElement('option');
+    opt.value = key;
+    opt.textContent = val.name || key;
+    sel.appendChild(opt);
+  }
+  const first = Object.values(data)[0];
+  if (first) loadPreset(first);
+});
+</script>
+
+</body>
+</html>

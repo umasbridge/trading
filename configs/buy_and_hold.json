@@ -1,0 +1,22 @@
+{
+  "name": "Buy and hold",
+  "symbols": [
+    "ASHOKLEY.NS",
+    "EXIDEIND.NS",
+    "CHAMBLFERT.NS",
+    "IDFCFIRSTB.NS",
+    "JIOFIN.NS",
+    "TCS.NS",
+    "WIPRO.NS",
+    "TATAPOWER.NS",
+    "KNRCON.NS",
+    "KRBL.NS"
+  ],
+  "initialCapital": 1000000,
+  "positionSize": { "mode": "equal" },
+  "enter": { "op": "always" },
+  "exit": { "op": "never" },
+  "startDate": "2026-05-01",
+  "endDate": "2026-05-29",
+  "interval": "1d"
+}

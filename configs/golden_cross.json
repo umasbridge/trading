@@ -1,0 +1,24 @@
+{
+  "name": "Golden cross",
+  "symbols": [
+    "ASHOKLEY.NS",
+    "EXIDEIND.NS",
+    "CHAMBLFERT.NS",
+    "IDFCFIRSTB.NS",
+    "JIOFIN.NS",
+    "TCS.NS",
+    "WIPRO.NS",
+    "TATAPOWER.NS",
+    "KNRCON.NS",
+    "KRBL.NS"
+  ],
+  "initialCapital": 1000000,
+  "positionSize": { "mode": "equal" },
+  "enter": { "op": "sma_cross_above", "fast": 20, "slow": 50 },
+  "exit": { "op": "sma_cross_below", "fast": 20, "slow": 50 },
+  "stopLoss": 0.10,
+  "takeProfit": 0.25,
+  "startDate": "2026-01-01",
+  "endDate": "2026-05-29",
+  "interval": "1d"
+}

@@ -1,0 +1,23 @@
+{
+  "name": "MACD crossover",
+  "symbols": [
+    "ASHOKLEY.NS",
+    "EXIDEIND.NS",
+    "CHAMBLFERT.NS",
+    "IDFCFIRSTB.NS",
+    "JIOFIN.NS",
+    "TCS.NS",
+    "WIPRO.NS",
+    "TATAPOWER.NS",
+    "KNRCON.NS",
+    "KRBL.NS"
+  ],
+  "initialCapital": 1000000,
+  "positionSize": { "mode": "equal" },
+  "enter": { "op": "macd_cross_above", "fast": 12, "slow": 26, "signal": 9 },
+  "exit": { "op": "macd_cross_below", "fast": 12, "slow": 26, "signal": 9 },
+  "stopLoss": 0.10,
+  "startDate": "2026-01-01",
+  "endDate": "2026-05-29",
+  "interval": "1d"
+}

@@ -1,0 +1,24 @@
+{
+  "name": "Bollinger Bands mean reversion",
+  "symbols": [
+    "ASHOKLEY.NS",
+    "EXIDEIND.NS",
+    "CHAMBLFERT.NS",
+    "IDFCFIRSTB.NS",
+    "JIOFIN.NS",
+    "TCS.NS",
+    "WIPRO.NS",
+    "TATAPOWER.NS",
+    "KNRCON.NS",
+    "KRBL.NS"
+  ],
+  "initialCapital": 1000000,
+  "positionSize": { "mode": "equal" },
+  "enter": { "op": "bb_below_lower", "period": 20, "std": 2 },
+  "exit": { "op": "bb_above_upper", "period": 20, "std": 2 },
+  "stopLoss": 0.10,
+  "takeProfit": 0.30,
+  "startDate": "2026-01-01",
+  "endDate": "2026-05-29",
+  "interval": "1d"
+}

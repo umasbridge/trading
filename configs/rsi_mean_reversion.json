@@ -1,0 +1,24 @@
+{
+  "name": "RSI mean reversion",
+  "symbols": [
+    "ASHOKLEY.NS",
+    "EXIDEIND.NS",
+    "CHAMBLFERT.NS",
+    "IDFCFIRSTB.NS",
+    "JIOFIN.NS",
+    "TCS.NS",
+    "WIPRO.NS",
+    "TATAPOWER.NS",
+    "KNRCON.NS",
+    "KRBL.NS"
+  ],
+  "initialCapital": 1000000,
+  "positionSize": { "mode": "equal" },
+  "enter": { "op": "rsi_below", "period": 14, "threshold": 30 },
+  "exit": { "op": "rsi_above", "period": 14, "threshold": 75 },
+  "stopLoss": 0.12,
+  "takeProfit": 0.685,
+  "startDate": "2026-05-27",
+  "endDate": "2026-05-29",
+  "interval": "5m"
+}
