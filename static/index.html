@@ -116,6 +116,7 @@
         <button class="fbtn active" onclick="setFilter('all', this)">All</button>
         <button class="fbtn" onclick="setFilter('winners', this)">Winners</button>
         <button class="fbtn" onclick="setFilter('losers', this)">Losers</button>
+        <button class="fbtn" onclick="setFilter('end_of_data', this)">End of data</button>
       </div>
     </div>
     <div id="table-area"><div class="empty">Configure a strategy and hit Run.</div></div>
@@ -255,6 +256,7 @@ function setFilter(f, el) {
   let filtered = allTrades;
   if (f === 'winners') filtered = allTrades.filter(t => t.pnl > 0);
   if (f === 'losers') filtered = allTrades.filter(t => t.pnl < 0);
+  if (f === 'end_of_data') filtered = allTrades.filter(t => t.reason === 'end of data');
   renderTable(filtered, interval);
 }
 
